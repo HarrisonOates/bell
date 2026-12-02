@@ -37,7 +37,7 @@ python3 scripts/test_validation_examples.py --bell target/release/bell --backend
 
 - [Usage, certificate format, and JSON reports](docs/usage.md)
 - [Why a plan failed](docs/diagnostics.md) and [runnable examples](examples/validation/README.md)
-- [Implementation](docs/architecture.md) and [symbolic validation note (PDF)](output/pdf/bell-validation.pdf)
+- [Implementation](docs/architecture.md)
 - [Development and testing](docs/development.md), [backend benchmarks](docs/benchmarks.md)
 
 ## License

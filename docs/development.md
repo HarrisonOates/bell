@@ -29,6 +29,8 @@ statuses, exit codes and diagnostic codes in `examples/validation/cases.json`.
   execution model.
 - `tests/adapter.rs`, `tests/cli.rs`: source adaptation, reports, locations and
   safe publication of converted certificates.
+- `tests/comments.rs`: `;` comments in every input file, including directly
+  after `(` in empty conditions, before `)`, and at end of file.
 - Unit tests in `src/`: BDD truth tables, substitution, relational image and
   garbage collection; explicit primitive prefixes and method-check placements.
 - `tests/public_fixture.rs`: a public IPC 2023 certificate, a conditional-effects
@@ -56,20 +58,6 @@ When adding a feature, update the [language and backend descriptions](usage.md),
 [diagnostic guide](diagnostics.md), and affected examples. Distinguish a malformed
 input, unsupported language, invalid plan and profile rejection. A failed proof
 heuristic must never reject a supported plan without an exact decision.
-
-## Building the technical note
-
-The checked-in PDF is generated from `output/pdf/bell-validation.tex`. Install a
-LaTeX distribution with `latexmk`, `newtx`, `algorithm` and `algpseudocode`, then:
-
-```sh
-sh scripts/build_validation_note.sh
-pdftoppm -png -scale-to 1600 output/pdf/bell-validation.pdf target/validation-note/page
-```
-
-Inspect every rendered page after changes. Intermediate LaTeX files stay under
-`target/validation-note`; commit the source and final PDF together. LaTeX is not
-a Bell runtime or Rust build dependency.
 
 Bell's original code uses Apache-2.0; include the copyright/SPDX notice in new
 source files. Preserve third-party notices and provenance when adding fixtures.

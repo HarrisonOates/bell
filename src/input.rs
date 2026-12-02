@@ -249,6 +249,10 @@ fn supported_syntax(node: &Node) -> Result<()> {
 // The parser uses Empty both for () and for a connective's closing token.
 // Spell empty conditions as (and) so nested truth constants cannot terminate
 // an and/or early. Keep an insertion map for diagnostics and negative init.
+// The trailing space ends the inserted word: the dependency's lexer ends a
+// word only at whitespace or a parenthesis, so `(;c` must not become `(and;c`.
+const EMPTY_CONDITION: &[u8] = b"and ";
+
 pub(crate) struct ParserSource {
     pub bytes: Vec<u8>,
     insertions: Vec<(usize, Location)>,
@@ -277,12 +281,12 @@ impl ParserSource {
             }
         }
         insertions.sort_by_key(|(offset, _)| *offset);
-        work.charge((source.len() / 64 + insertions.len() * 3 + 1) as u64);
-        let mut bytes = Vec::with_capacity(source.len() + insertions.len() * 3);
+        work.charge((source.len() / 64 + insertions.len() * EMPTY_CONDITION.len() + 1) as u64);
+        let mut bytes = Vec::with_capacity(source.len() + insertions.len() * EMPTY_CONDITION.len());
         let mut start = 0;
         for (offset, _) in &insertions {
             bytes.extend_from_slice(&source[start..*offset]);
-            bytes.extend_from_slice(b"and");
+            bytes.extend_from_slice(EMPTY_CONDITION);
             start = *offset;
         }
         bytes.extend_from_slice(&source[start..]);
@@ -295,7 +299,7 @@ impl ParserSource {
             .iter()
             .filter(|(_, at)| at.line == line + 1 && at.column <= column)
             .count() as u32
-            * 3;
+            * EMPTY_CONDITION.len() as u32;
         (line, column + shift)
     }
 
@@ -303,7 +307,8 @@ impl ParserSource {
         let mut shift = 0;
         for (_, at) in &self.insertions {
             if at.line == location.line && at.column + shift < location.column {
-                shift += (location.column - (at.column + shift + 1)).min(3);
+                shift +=
+                    (location.column - (at.column + shift + 1)).min(EMPTY_CONDITION.len() as u32);
             }
         }
         location.column -= shift;

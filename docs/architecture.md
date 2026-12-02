@@ -1,9 +1,7 @@
 # How Bell validates a certificate
 
 Bell owns the validation semantics. The external HDDL parser supplies syntax
-trees; no planner's validator is linked or invoked. The complete Boolean
-execution algorithm is described in the [technical note](../output/pdf/bell-validation.pdf)
-and its [LaTeX source](../output/pdf/bell-validation.tex).
+trees; no planner's validator is linked or invoked.
 
 ## Pipeline and source map
 
@@ -98,7 +96,6 @@ counterexample replay, garbage collection, and plan metrics. The public Snake
 fixture has independent action-state replay and a negative control.
 
 These tests support the implementation; they are not a machine-checked proof or
-a claim of official competition certification. The technical note gives the
-correctness argument for finite grounded Boolean inputs and a supplied finite
-decomposition certificate. Unsupported language and input/representation limits
-are reported separately from plan validity.
+a claim of official competition certification. Validation covers finite grounded
+Boolean inputs and a supplied finite decomposition certificate. Unsupported
+language and input/representation limits are reported separately from plan validity.
