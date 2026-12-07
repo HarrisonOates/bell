@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Rust and CLI checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - name: Check formatting
+        run: cargo +stable fmt --check
+      - name: Run Clippy
+        run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - name: Run Rust tests
+        run: cargo +stable test --locked
+      - name: Build release binary
+        run: cargo +stable build --locked --release
+      - name: Check validation examples and conditional effects
+        run: |
+          python3 scripts/test_validation_examples.py --backend auto
+          python3 scripts/test_validation_examples.py --backend symbolic
+          python3 scripts/check_conditional_fixture.py
+
+  minimum-rust:
+    name: Minimum Rust version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install minimum Rust version from Cargo.toml
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["rust-version"])')
+          rustup toolchain install "$version" --profile minimal
+          echo "BELL_MINIMUM_RUST=$version" >> "$GITHUB_ENV"
+      - name: Run tests on minimum Rust
+        run: cargo "+$BELL_MINIMUM_RUST" test --locked

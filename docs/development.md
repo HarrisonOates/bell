@@ -4,6 +4,11 @@ Bell is a Rust library and CLI. Build and test with Rust 1.88 or newer; Python
 3.10+ is needed only for the example, fixture and benchmark helpers. Dependencies
 are pinned by `Cargo.lock`, including the HDDL parser revision in `Cargo.toml`.
 
+GitHub Actions runs the checks below on Ubuntu with stable Rust for pull
+requests and pushes to `main`. It also runs the Rust tests with the minimum
+version declared in `Cargo.toml`. Contributors can find failures in the pull
+request's Checks tab and reproduce the stable checks locally with these commands.
+
 ```sh
 cargo fmt --check
 cargo test --locked
